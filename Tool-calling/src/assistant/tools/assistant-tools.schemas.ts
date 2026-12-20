@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isSupportedCurrency } from '../../common/domain/currency';
 import { MONEY_PATTERN } from '../../common/domain/domain-values';
-import { ExpenseCategory } from '../../generated/prisma/client';
+import { ExpenseCategory } from '@generated-prisma/client';
 import { TripStatus } from '../../trips/trip-status';
 
 const date = z.iso.date().describe('Calendar date in YYYY-MM-DD format');

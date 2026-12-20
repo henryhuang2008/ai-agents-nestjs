@@ -6,7 +6,7 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 import { jest } from '@jest/globals';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
-import { ExpenseCategory, Prisma } from '../generated/prisma/client';
+import { ExpenseCategory, Prisma } from '@generated-prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { TripResponseDto } from '../trips/dto/trip-response.dto';
 import { TripStatus } from '../trips/trip-status';

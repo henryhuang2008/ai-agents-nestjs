@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { Prisma } from '../generated/prisma/client';
+import { Prisma } from '@generated-prisma/client';
 
 export function operationKey(value: unknown): string {
   if (

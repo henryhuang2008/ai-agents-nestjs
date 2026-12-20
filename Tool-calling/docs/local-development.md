@@ -65,7 +65,7 @@ To stop the database when finished, run `docker compose stop`. Its data remains 
 
 ## Prisma workflow
 
-Prisma uses `prisma.config.ts` and the local `DATABASE_URL`. The generated client lives under `src/generated/prisma` and is rebuilt with `npx prisma generate` after cloning or changing the schema. To confirm migrations are applied or browse local development data:
+Prisma uses `prisma.config.ts` and the local `DATABASE_URL`. The generated client lives under `prisma/generated/prisma` and is rebuilt with `npx prisma generate` after cloning or changing the schema. To confirm migrations are applied or browse local development data:
 
 ```powershell
 npx prisma migrate status

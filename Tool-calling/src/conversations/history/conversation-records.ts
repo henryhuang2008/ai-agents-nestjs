@@ -1,4 +1,4 @@
-import { MessageRole, Prisma } from '../../generated/prisma/client';
+import { MessageRole, Prisma } from '@generated-prisma/client';
 import {
   MessageHistoryResponseDto,
   ToolCallResponseDto,

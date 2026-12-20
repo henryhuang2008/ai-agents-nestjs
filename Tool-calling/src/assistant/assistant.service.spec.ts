@@ -3,7 +3,7 @@ import { jest } from '@jest/globals';
 import { AIMessage } from '@langchain/core/messages';
 import { ConfigService } from '@nestjs/config';
 import { ConversationTurnsService } from '../conversations/turns/conversation-turns.service';
-import { MessageRole } from '../generated/prisma/client';
+import { MessageRole } from '@generated-prisma/client';
 import { AssistantModelService } from './model/assistant-model.service';
 import { AssistantService } from './assistant.service';
 import { AssistantToolsService } from './tools/assistant-tools.service';

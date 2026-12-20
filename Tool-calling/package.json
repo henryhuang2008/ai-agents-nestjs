@@ -7,10 +7,10 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "build": "nest build",
+    "build": "nest build && tsc-alias -p tsconfig.build.json",
     "start": "nest start",
     "start:dev": "nest start --watch",
-    "start:prod": "node dist/main.js",
+    "start:prod": "node dist/src/main.js",
     "lint": "eslint \"{src,test}/**/*.ts\" && prettier --check \"{src,test}/**/*.ts\"",
     "format": "prettier --write \"{src,test}/**/*.ts\"",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
@@ -60,6 +60,7 @@
     "prisma": "7.10.1",
     "supertest": "^7.1.4",
     "ts-jest": "^29.4.5",
+    "tsc-alias": "^1.9.12",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.46.1"
   },
@@ -70,10 +71,24 @@
       "ts"
     ],
     "rootDir": "src",
-    "extensionsToTreatAsEsm": [".ts"],
+    "extensionsToTreatAsEsm": [
+      ".ts"
+    ],
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.ts$": ["ts-jest", {"useESM": true, "tsconfig": {"module": "ESNext", "moduleResolution": "node"}}]
+      "^.+\\.ts$": [
+        "ts-jest",
+        {
+          "useESM": true,
+          "tsconfig": {
+            "module": "ESNext",
+            "moduleResolution": "node"
+          }
+        }
+      ]
+    },
+    "moduleNameMapper": {
+      "^@generated-prisma/(.*)$": "<rootDir>/../prisma/generated/prisma/$1"
     },
     "collectCoverageFrom": [
       "**/*.(t|j)s"

@@ -9,7 +9,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { DATE_PATTERN, MONEY_PATTERN } from '../../common/domain/domain-values';
-import { ExpenseCategory } from '../../generated/prisma/client';
+import { ExpenseCategory } from '@generated-prisma/client';
 
 export class CreateExpenseDto {
   @ApiProperty({

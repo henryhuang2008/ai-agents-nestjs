@@ -23,7 +23,7 @@ import {
   MessageRole,
   ToolExecutionStatus,
   TurnStatus,
-} from '../src/generated/prisma/client';
+} from '@generated-prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 const describeWithDatabase = process.env.TEST_DATABASE_URL

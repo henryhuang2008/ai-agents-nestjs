@@ -3,7 +3,7 @@ import {
   MessageRole,
   ToolExecutionStatus,
   TurnStatus,
-} from '../../generated/prisma/client';
+} from '@generated-prisma/client';
 
 export class ToolCallResponseDto {
   @ApiProperty({

@@ -5,7 +5,7 @@ import {
   MessageRole,
   ToolExecutionStatus,
   TurnStatus,
-} from '../generated/prisma/client';
+} from '@generated-prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ConversationMessageRecord } from './history/conversation-records';
 import { ConversationsService } from './conversations.service';

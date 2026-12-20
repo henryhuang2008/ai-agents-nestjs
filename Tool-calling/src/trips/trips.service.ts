@@ -23,7 +23,7 @@ import {
   verifyRetry,
 } from '../common/idempotency';
 import { cursorPage } from '../common/pagination';
-import { ExpenseCategory, Prisma } from '../generated/prisma/client';
+import { ExpenseCategory, Prisma } from '@generated-prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { QueryTripDto } from './dto/query-trip.dto';

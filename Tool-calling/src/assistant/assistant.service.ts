@@ -14,7 +14,7 @@ import {
 } from '../conversations/turns/conversation-turn.types';
 import { SendMessageDto } from '../conversations/dto/send-message.dto';
 import { SendMessageResponseDto } from '../conversations/dto/send-message-response.dto';
-import { MessageRole, ToolExecutionStatus } from '../generated/prisma/client';
+import { MessageRole, ToolExecutionStatus } from '@generated-prisma/client';
 import { AssistantModelService } from './model/assistant-model.service';
 import { parseCalls, reconstructMessages } from './messages/assistant-messages';
 import { assistantInstructions } from './model/assistant-prompt';

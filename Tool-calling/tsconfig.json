@@ -1,5 +1,9 @@
 {
   "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@generated-prisma/*": ["prisma/generated/prisma/*"]
+    },
     "module": "commonjs",
     "target": "ES2022",
     "declaration": true,

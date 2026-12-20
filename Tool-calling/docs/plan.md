@@ -230,7 +230,7 @@ src/
   config/            # Environment configuration
   prisma/            # Database access module and service
     filters/         # Prisma HTTP exception mapping
-  generated/prisma/  # Generated Prisma client
+  prisma/generated/prisma/  # Generated Prisma client
   app.module.ts
   app.setup.ts
   main.ts

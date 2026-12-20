@@ -11,5 +11,8 @@
   "testRegex": ".*\\.e2e-spec\\.ts$",
   "transform": {
     "^.+\\.ts$": ["ts-jest", {"useESM": true, "tsconfig": {"module": "ESNext", "moduleResolution": "node"}}]
+  },
+  "moduleNameMapper": {
+    "^@generated-prisma/(.*)$": "<rootDir>/../prisma/generated/prisma/$1"
   }
 }

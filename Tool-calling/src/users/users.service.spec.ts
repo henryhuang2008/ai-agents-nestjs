@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { jest } from '@jest/globals';
-import { Prisma, Role } from '../generated/prisma/client';
+import { Prisma, Role } from '@generated-prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { UserResponseDto } from './dto/user-response.dto';
 import { UsersService } from './users.service';

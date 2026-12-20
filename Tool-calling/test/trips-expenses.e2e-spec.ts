@@ -6,7 +6,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApplication } from '../src/app.setup';
 import { ExchangeRatesService } from '../src/exchange-rates/exchange-rates.service';
-import { ExpenseCategory } from '../src/generated/prisma/client';
+import { ExpenseCategory } from '@generated-prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { TripResponseDto } from '../src/trips/dto/trip-response.dto';
 import { ExpenseResponseDto } from '../src/expenses/dto/expense-response.dto';

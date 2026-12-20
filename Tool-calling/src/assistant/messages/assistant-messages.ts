@@ -6,7 +6,7 @@ import {
 } from '@langchain/core/messages';
 import { BadGatewayException } from '@nestjs/common';
 import { ConversationMessageRecord } from '../../conversations/history/conversation-records';
-import { MessageRole } from '../../generated/prisma/client';
+import { MessageRole } from '@generated-prisma/client';
 import {
   ModelToolCall,
   storedToolCallsSchema,

@@ -1,7 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { jest } from '@jest/globals';
-import { ExpenseCategory, Prisma } from '../generated/prisma/client';
+import { ExpenseCategory, Prisma } from '@generated-prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { TripStatus } from './trip-status';

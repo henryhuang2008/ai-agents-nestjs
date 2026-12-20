@@ -22,7 +22,7 @@ import {
 } from '../common/idempotency';
 import { cursorPage } from '../common/pagination';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
-import { ExpenseCategory, Prisma } from '../generated/prisma/client';
+import { ExpenseCategory, Prisma } from '@generated-prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SourceMetadata } from '../public-api/public-api.contracts';
 import { TripsService } from '../trips/trips.service';

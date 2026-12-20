@@ -1,6 +1,6 @@
 import { ToolMessage } from '@langchain/core/messages';
 import { ConversationMessageRecord } from '../../conversations/history/conversation-records';
-import { MessageRole } from '../../generated/prisma/client';
+import { MessageRole } from '@generated-prisma/client';
 import { reconstructMessages } from './assistant-messages';
 
 function message(

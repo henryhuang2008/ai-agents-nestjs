@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ExpenseCategory } from '../../generated/prisma/client';
+import { ExpenseCategory } from '@generated-prisma/client';
 
 export class DailyTotalDto {
   @ApiProperty({

@@ -10,7 +10,7 @@ import { configureApplication } from '../src/app.setup';
 import { Roles } from '../src/auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../src/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../src/auth/guards/roles.guard';
-import { Prisma, Role, User } from '../src/generated/prisma/client';
+import { Prisma, Role, User } from '@generated-prisma/client';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 @Controller('test/admin')

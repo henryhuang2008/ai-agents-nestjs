@@ -1,12 +1,12 @@
 import { BadGatewayException, BadRequestException } from '@nestjs/common';
 import { isISO31661Alpha2 } from 'class-validator';
 import { z } from 'zod';
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '@generated-prisma/client';
 import { currencyMinorUnits, isSupportedCurrency } from './currency';
 
 export const MONEY_PATTERN = /^\d{1,15}(?:\.\d{1,4})?$/;
 export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-export const Decimal = Prisma.Decimal.clone({
+export const Decimal: typeof Prisma.Decimal = Prisma.Decimal.clone({
   precision: 50,
   rounding: Prisma.Decimal.ROUND_HALF_UP,
 });
