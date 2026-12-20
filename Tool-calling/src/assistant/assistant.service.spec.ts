@@ -2,12 +2,12 @@ import { Test } from '@nestjs/testing';
 import { jest } from '@jest/globals';
 import { AIMessage } from '@langchain/core/messages';
 import { ConfigService } from '@nestjs/config';
-import { ConversationTurnsService } from '../conversations/conversation-turns.service';
+import { ConversationTurnsService } from '../conversations/turns/conversation-turns.service';
 import { MessageRole } from '../generated/prisma/client';
-import { AssistantModelService } from './assistant-model.service';
+import { AssistantModelService } from './model/assistant-model.service';
 import { AssistantService } from './assistant.service';
-import { AssistantToolsService } from './assistant-tools.service';
-import { explicitWriteIntent } from './write-intent';
+import { AssistantToolsService } from './tools/assistant-tools.service';
+import { explicitWriteIntent } from './tools/write-intent';
 
 describe('AssistantService', () => {
   const claim = {

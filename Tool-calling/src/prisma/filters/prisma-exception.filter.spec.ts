@@ -2,7 +2,7 @@ import { ArgumentsHost, HttpStatus } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import { jest } from '@jest/globals';
-import { Prisma } from '../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaClientExceptionFilter } from './prisma-exception.filter';
 
 describe('PrismaClientExceptionFilter', () => {

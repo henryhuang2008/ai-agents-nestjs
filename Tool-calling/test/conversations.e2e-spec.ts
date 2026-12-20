@@ -12,11 +12,11 @@ import { configureApplication } from '../src/app.setup';
 import {
   ConversationTurnsService,
   TURN_LEASE_MS,
-} from '../src/conversations/conversation-turns.service';
+} from '../src/conversations/turns/conversation-turns.service';
 import {
   ClaimTurnResult,
   TurnClaim,
-} from '../src/conversations/conversation-turn.types';
+} from '../src/conversations/turns/conversation-turn.types';
 import { ConversationResponseDto } from '../src/conversations/dto/conversation-response.dto';
 import { MessageHistoryPageDto } from '../src/conversations/dto/message-history-response.dto';
 import {

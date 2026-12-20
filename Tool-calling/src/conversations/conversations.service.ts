@@ -5,7 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   conversationMessageSelect,
   toMessageHistory,
-} from './conversation-records';
+} from './history/conversation-records';
 import { ConversationResponseDto } from './dto/conversation-response.dto';
 import { MessageHistoryPageDto } from './dto/message-history-response.dto';
 

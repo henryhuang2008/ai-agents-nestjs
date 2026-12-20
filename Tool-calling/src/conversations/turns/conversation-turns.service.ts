@@ -5,34 +5,34 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { normalizeText } from '../common/domain-values';
-import { operationKey, requestHash } from '../common/idempotency';
+import { normalizeText } from '../../common/domain/domain-values';
+import { operationKey, requestHash } from '../../common/idempotency';
 import {
   MessageRole,
   Prisma,
   ToolExecutionStatus,
   TurnStatus,
-} from '../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
+} from '../../generated/prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
 import {
   ConversationMessageRecord,
   conversationMessageSelect,
   ToolExecutionRecord,
   toolExecutionSelect,
-} from './conversation-records';
+} from '../history/conversation-records';
 import {
   redactJson,
   redactJsonObject,
   redactText,
-} from './conversation-redaction';
+} from '../history/conversation-redaction';
 import {
   ClaimTurnResult,
   PersistedToolCallInput,
   ToolResultInput,
   TurnClaim,
 } from './conversation-turn.types';
-import { ConversationsService } from './conversations.service';
-import { MAX_MESSAGE_LENGTH, SendMessageDto } from './dto/send-message.dto';
+import { ConversationsService } from '../conversations.service';
+import { MAX_MESSAGE_LENGTH, SendMessageDto } from '../dto/send-message.dto';
 
 export const TURN_LEASE_MS = 15 * 60 * 1000;
 

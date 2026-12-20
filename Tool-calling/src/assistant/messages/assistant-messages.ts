@@ -5,12 +5,12 @@ import {
   ToolMessage,
 } from '@langchain/core/messages';
 import { BadGatewayException } from '@nestjs/common';
-import { ConversationMessageRecord } from '../conversations/conversation-records';
-import { MessageRole } from '../generated/prisma/client';
+import { ConversationMessageRecord } from '../../conversations/history/conversation-records';
+import { MessageRole } from '../../generated/prisma/client';
 import {
   ModelToolCall,
   storedToolCallsSchema,
-} from './assistant-tools.schemas';
+} from '../tools/assistant-tools.schemas';
 
 export function parseCalls(input: unknown): ModelToolCall[] {
   const parsed = storedToolCallsSchema.safeParse(input);

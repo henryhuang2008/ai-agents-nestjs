@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsDateString, IsEnum, IsOptional, Matches } from 'class-validator';
-import { DATE_PATTERN } from '../../common/domain-values';
+import { DATE_PATTERN } from '../../common/domain/domain-values';
 import { CursorQueryDto } from '../../common/dto/cursor-query.dto';
 import { ExpenseCategory } from '../../generated/prisma/client';
 

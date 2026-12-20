@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { AIMessage, BaseMessage } from '@langchain/core/messages';
 import { StructuredToolInterface } from '@langchain/core/tools';
 import { ChatDeepSeek } from '@langchain/deepseek';
-import { Environment } from '../config/environment';
+import { Environment } from '../../config/environment';
 
 export interface AssistantModelSession {
   invoke(messages: BaseMessage[], allowTools: boolean): Promise<AIMessage>;

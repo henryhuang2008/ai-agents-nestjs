@@ -1,9 +1,9 @@
-import { MessageRole, Prisma } from '../generated/prisma/client';
+import { MessageRole, Prisma } from '../../generated/prisma/client';
 import {
   MessageHistoryResponseDto,
   ToolCallResponseDto,
   ToolExecutionResponseDto,
-} from './dto/message-history-response.dto';
+} from '../dto/message-history-response.dto';
 import { redactText } from './conversation-redaction';
 
 export const toolExecutionSelect = {

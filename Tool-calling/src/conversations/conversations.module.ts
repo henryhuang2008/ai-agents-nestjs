@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConversationTurnsService } from './conversation-turns.service';
+import { ConversationTurnsService } from './turns/conversation-turns.service';
 import { ConversationsController } from './conversations.controller';
 import { ConversationsService } from './conversations.service';
 

@@ -1,7 +1,7 @@
 import { BadGatewayException, BadRequestException } from '@nestjs/common';
 import { isISO31661Alpha2 } from 'class-validator';
 import { z } from 'zod';
-import { Prisma } from '../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
 import { currencyMinorUnits, isSupportedCurrency } from './currency';
 
 export const MONEY_PATTERN = /^\d{1,15}(?:\.\d{1,4})?$/;

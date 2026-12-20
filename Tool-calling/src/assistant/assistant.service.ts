@@ -5,29 +5,29 @@ import { Environment } from '../config/environment';
 import {
   ConversationMessageRecord,
   toToolTrace,
-} from '../conversations/conversation-records';
-import { redactJsonObject } from '../conversations/conversation-redaction';
-import { ConversationTurnsService } from '../conversations/conversation-turns.service';
+} from '../conversations/history/conversation-records';
+import { redactJsonObject } from '../conversations/history/conversation-redaction';
+import { ConversationTurnsService } from '../conversations/turns/conversation-turns.service';
 import {
   PersistedToolCallInput,
   TurnClaim,
-} from '../conversations/conversation-turn.types';
+} from '../conversations/turns/conversation-turn.types';
 import { SendMessageDto } from '../conversations/dto/send-message.dto';
 import { SendMessageResponseDto } from '../conversations/dto/send-message-response.dto';
 import { MessageRole, ToolExecutionStatus } from '../generated/prisma/client';
-import { AssistantModelService } from './assistant-model.service';
-import { parseCalls, reconstructMessages } from './assistant-messages';
-import { assistantInstructions } from './assistant-prompt';
+import { AssistantModelService } from './model/assistant-model.service';
+import { parseCalls, reconstructMessages } from './messages/assistant-messages';
+import { assistantInstructions } from './model/assistant-prompt';
 import {
   AssistantToolResult,
   ModelToolCall,
   toolResultSchema,
-} from './assistant-tools.schemas';
+} from './tools/assistant-tools.schemas';
 import {
   AssistantToolsService,
   RegisteredTool,
-} from './assistant-tools.service';
-import { explicitWriteIntent, WriteToolName } from './write-intent';
+} from './tools/assistant-tools.service';
+import { explicitWriteIntent, WriteToolName } from './tools/write-intent';
 
 const MAX_CALLS_PER_BATCH = 10;
 type Registry = Map<string, RegisteredTool>;

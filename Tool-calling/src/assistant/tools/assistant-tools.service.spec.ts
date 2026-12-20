@@ -1,11 +1,11 @@
 import { Test } from '@nestjs/testing';
 import { jest } from '@jest/globals';
-import { DestinationsService } from '../destinations/destinations.service';
-import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
-import { ExpensesService } from '../expenses/expenses.service';
-import { HolidaysService } from '../holidays/holidays.service';
-import { TripsService } from '../trips/trips.service';
-import { WeatherService } from '../weather/weather.service';
+import { DestinationsService } from '../../destinations/destinations.service';
+import { ExchangeRatesService } from '../../exchange-rates/exchange-rates.service';
+import { ExpensesService } from '../../expenses/expenses.service';
+import { HolidaysService } from '../../holidays/holidays.service';
+import { TripsService } from '../../trips/trips.service';
+import { WeatherService } from '../../weather/weather.service';
 import { AssistantToolsService } from './assistant-tools.service';
 
 describe('AssistantToolsService', () => {

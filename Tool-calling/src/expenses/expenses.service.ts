@@ -13,7 +13,7 @@ import {
   normalizeText,
   parseCalendarDate,
   parsePositiveMoney,
-} from '../common/domain-values';
+} from '../common/domain/domain-values';
 import {
   isUniqueConstraintError,
   operationKey,

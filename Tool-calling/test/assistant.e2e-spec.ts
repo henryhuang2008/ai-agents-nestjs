@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApplication } from '../src/app.setup';
-import { AssistantModelService } from '../src/assistant/assistant-model.service';
+import { AssistantModelService } from '../src/assistant/model/assistant-model.service';
 import { DestinationsService } from '../src/destinations/destinations.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { SendMessageResponseDto } from '../src/conversations/dto/send-message-response.dto';

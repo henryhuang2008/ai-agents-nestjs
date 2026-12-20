@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
-import { PrismaClientExceptionFilter } from './prisma-exception.filter';
+import { PrismaClientExceptionFilter } from './filters/prisma-exception.filter';
 import { PrismaService } from './prisma.service';
 
 @Global()

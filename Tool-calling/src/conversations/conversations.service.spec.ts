@@ -7,7 +7,7 @@ import {
   TurnStatus,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { ConversationMessageRecord } from './conversation-records';
+import { ConversationMessageRecord } from './history/conversation-records';
 import { ConversationsService } from './conversations.service';
 
 describe('ConversationsService', () => {

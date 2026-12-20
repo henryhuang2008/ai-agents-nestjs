@@ -1,17 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { tool, StructuredToolInterface } from '@langchain/core/tools';
 import { z } from 'zod';
-import { requestHash } from '../common/idempotency';
-import { DestinationsService } from '../destinations/destinations.service';
-import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
+import { requestHash } from '../../common/idempotency';
+import { DestinationsService } from '../../destinations/destinations.service';
+import { ExchangeRatesService } from '../../exchange-rates/exchange-rates.service';
 import {
   ExpensesService,
   normalizeExpenseInput,
-} from '../expenses/expenses.service';
-import { HolidaysService } from '../holidays/holidays.service';
-import { SourceMetadata } from '../public-api/public-api.contracts';
-import { TripsService, normalizeTripInput } from '../trips/trips.service';
-import { WeatherService } from '../weather/weather.service';
+} from '../../expenses/expenses.service';
+import { HolidaysService } from '../../holidays/holidays.service';
+import { SourceMetadata } from '../../public-api/public-api.contracts';
+import { TripsService, normalizeTripInput } from '../../trips/trips.service';
+import { WeatherService } from '../../weather/weather.service';
 import * as schemas from './assistant-tools.schemas';
 import { WriteToolName } from './write-intent';
 

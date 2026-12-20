@@ -203,24 +203,40 @@ Trip status is derived from the destination's local calendar date as `UPCOMING`,
 
 **Version compatibility.** The installed Node.js version (22.20.0) satisfies the selected NestJS, Prisma, Swagger and LangChain Node.js engine requirements. TypeScript 5.9.3 meets the declared Prisma and Swagger peer requirements. LangChain DeepSeek 1.1.31 accepts LangChain Core 1.x, and Core 1.5.6 uses Zod 4.6.6 or newer within major 4. Use stable Prisma 7.10.1 for the CLI, client and PostgreSQL adapter. Install the selected versions and confirm dependency resolution when scaffolding the application. NestJS will use the Express adapter. For Prisma 7, verify the generated client's module format and driver-adapter integration against the NestJS build in Stage 2.
 
-### Proposed modules
+### Source modules
 
 ```text
 src/
-  auth/
-  users/
-  trips/
-  expenses/
-  assistant/
-  conversations/
-  destinations/
-  weather/
-  holidays/
-  exchange-rates/
-  prisma/
+  assistant/         # Chat endpoint and tool execution loop
+    model/           # DeepSeek adapter and system instructions
+    messages/        # LangChain history reconstruction and correlation
+    tools/           # Tool registry, Zod schemas and write authorization
+  auth/              # JWT authentication, guards and decorators
+  users/             # Accounts and current-user profile
+  conversations/     # Conversation endpoints and storage
+    dto/
+    history/         # Message mapping and redaction
+    turns/           # Turn claims, execution persistence and recovery
+  trips/             # Owned trips and budget summaries
+  expenses/          # Expenses and historical FX conversion
+  destinations/      # Open-Meteo geocoding
+  weather/           # Open-Meteo forecast
+  holidays/          # Nager.Date
+  exchange-rates/    # Frankfurter reference rates
+  public-api/        # Shared provider HTTP client and contracts
+  common/            # Shared idempotency and pagination utilities
+    domain/          # Currency, money, calendar and validation helpers
+    dto/
+  config/            # Environment configuration
+  prisma/            # Database access module and service
+    filters/         # Prisma HTTP exception mapping
+  generated/prisma/  # Generated Prisma client
+  app.module.ts
+  app.setup.ts
+  main.ts
 ```
 
-Each REST feature follows the repository's controller, service, module, DTO and test conventions. Provider services expose typed methods and normalize external responses. The assistant reuses those same domain services via dependency injection.
+Each REST feature follows the repository's controller, service, module, DTO and test conventions. Unit tests sit beside the production files they verify. Provider services expose typed methods and normalize external responses. The assistant reuses those same domain services via dependency injection.
 
 ### Proposed REST routes
 

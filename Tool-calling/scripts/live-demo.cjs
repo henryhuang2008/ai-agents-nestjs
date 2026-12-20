@@ -21,7 +21,7 @@ const { NestFactory } = require('@nestjs/core');
 const { AppModule } = require('../dist/app.module');
 const { configureApplication } = require('../dist/app.setup');
 const { PrismaService } = require('../dist/prisma/prisma.service');
-const { Decimal } = require('../dist/common/domain-values');
+const { Decimal } = require('../dist/common/domain/domain-values');
 
 function tokyoDate(offset) {
   const today = new Intl.DateTimeFormat('en-CA', {

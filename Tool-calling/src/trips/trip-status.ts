@@ -1,4 +1,4 @@
-import { localCalendarDate } from '../common/domain-values';
+import { localCalendarDate } from '../common/domain/domain-values';
 
 export enum TripStatus {
   UPCOMING = 'UPCOMING',

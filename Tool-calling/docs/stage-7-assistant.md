@@ -1,5 +1,7 @@
 # Stage 7 — DeepSeek and LangChain tool orchestration
 
+For a step-by-step code walkthrough of the registry, model binding, `AIMessage`, `ToolMessage`, execution loop and database persistence, see the [LangChain tool-calling flow guide](langchain-tool-calling-flow.md).
+
 ## Message submission
 
 After registering and logging in, create a conversation with `POST /conversations`. Send a message through the following endpoint with its returned UUID, your JWT and a unique idempotency key.

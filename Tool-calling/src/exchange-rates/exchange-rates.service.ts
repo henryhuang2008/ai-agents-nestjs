@@ -4,7 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { z } from 'zod';
-import { isSupportedCurrency } from '../common/currency';
+import { isSupportedCurrency } from '../common/domain/currency';
 import {
   parseProviderResponse,
   SourceMetadata,

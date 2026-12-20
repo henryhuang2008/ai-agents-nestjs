@@ -1,14 +1,14 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { jest } from '@jest/globals';
-import { requestHash } from '../common/idempotency';
-import { TurnStatus } from '../generated/prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { requestHash } from '../../common/idempotency';
+import { TurnStatus } from '../../generated/prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
 import {
   ConversationTurnsService,
   TURN_LEASE_MS,
 } from './conversation-turns.service';
-import { ConversationsService } from './conversations.service';
+import { ConversationsService } from '../conversations.service';
 
 describe('ConversationTurnsService', () => {
   const userId = '8a05e466-e695-4ca6-afb2-48c47e045fdb';

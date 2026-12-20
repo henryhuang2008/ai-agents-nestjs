@@ -8,7 +8,7 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
-import { DATE_PATTERN, MONEY_PATTERN } from '../../common/domain-values';
+import { DATE_PATTERN, MONEY_PATTERN } from '../../common/domain/domain-values';
 import { ExpenseCategory } from '../../generated/prisma/client';
 
 export class CreateExpenseDto {

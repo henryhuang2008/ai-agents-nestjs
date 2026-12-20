@@ -7,8 +7,8 @@ import { HolidaysModule } from '../holidays/holidays.module';
 import { TripsModule } from '../trips/trips.module';
 import { WeatherModule } from '../weather/weather.module';
 import { AssistantController } from './assistant.controller';
-import { AssistantModelService } from './assistant-model.service';
-import { AssistantToolsService } from './assistant-tools.service';
+import { AssistantModelService } from './model/assistant-model.service';
+import { AssistantToolsService } from './tools/assistant-tools.service';
 import { AssistantService } from './assistant.service';
 
 @Module({

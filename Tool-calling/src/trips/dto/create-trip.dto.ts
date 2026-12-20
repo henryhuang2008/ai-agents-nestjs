@@ -12,7 +12,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { DATE_PATTERN, MONEY_PATTERN } from '../../common/domain-values';
+import { DATE_PATTERN, MONEY_PATTERN } from '../../common/domain/domain-values';
 
 export class CreateTripDto {
   @ApiProperty({
