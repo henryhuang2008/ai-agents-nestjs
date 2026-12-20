@@ -1,0 +1,156 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ExpenseCategory {
+  FOOD
+  TRANSPORT
+  ACCOMMODATION
+  ACTIVITIES
+  SHOPPING
+  OTHER
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  TOOL
+}
+
+enum TurnStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum ToolExecutionStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+model User {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email         String         @unique @db.VarChar(254)
+  passwordHash  String         @db.VarChar(255)
+  role          Role           @default(USER)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  trips         Trip[]
+  conversations Conversation[]
+}
+
+model Trip {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @db.Uuid
+  user           User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  name           String    @db.VarChar(120)
+  city           String    @db.VarChar(160)
+  countryCode    String    @db.Char(2)
+  latitude       Decimal   @db.Decimal(9, 6)
+  longitude      Decimal   @db.Decimal(9, 6)
+  timezone       String    @db.VarChar(64)
+  startDate      DateTime  @db.Date
+  endDate        DateTime  @db.Date
+  budgetAmount   Decimal   @db.Decimal(19, 4)
+  budgetCurrency String    @db.Char(3)
+  idempotencyKey String    @db.VarChar(128)
+  requestHash    String    @db.Char(64)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+  expenses       Expense[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, startDate, endDate])
+}
+
+model Expense {
+  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tripId            String          @db.Uuid
+  trip              Trip            @relation(fields: [tripId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  category          ExpenseCategory
+  description       String          @db.VarChar(500)
+  amount            Decimal         @db.Decimal(19, 4)
+  currency          String          @db.Char(3)
+  expenseDate       DateTime        @db.Date
+  convertedAmount   Decimal         @db.Decimal(19, 4)
+  convertedCurrency String          @db.Char(3)
+  fxRate            Decimal         @db.Decimal(24, 12)
+  fxRateDate        DateTime        @db.Date
+  idempotencyKey    String          @db.VarChar(128)
+  requestHash       String          @db.Char(64)
+  createdAt         DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@unique([tripId, idempotencyKey])
+  @@index([tripId, expenseDate])
+  @@index([tripId, category, expenseDate])
+}
+
+model Conversation {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  nextSequence Int       @default(1)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  messages     Message[]
+
+  @@index([userId, updatedAt])
+}
+
+model Message {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String          @db.Uuid
+  conversation   Conversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sequence       Int
+  turnId         String          @db.Uuid
+  role           MessageRole
+  content        String?         @db.Text
+  toolCalls      Json?
+  toolCallId     String?         @db.VarChar(128)
+  requestKey     String?         @db.VarChar(128)
+  requestHash    String?         @db.Char(64)
+  turnStatus     TurnStatus?
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
+  toolExecutions ToolExecution[]
+
+  @@unique([conversationId, sequence])
+  @@unique([conversationId, requestKey])
+  @@index([conversationId, turnId, sequence])
+}
+
+model ToolExecution {
+  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  messageId     String              @db.Uuid
+  message       Message             @relation(fields: [messageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  toolCallId    String              @db.VarChar(128)
+  toolName      String              @db.VarChar(100)
+  provider      String?             @db.VarChar(100)
+  arguments     Json
+  resultSummary Json?
+  operationKey  String?             @db.VarChar(128)
+  status        ToolExecutionStatus @default(PENDING)
+  errorCode     String?             @db.VarChar(100)
+  startedAt     DateTime?           @db.Timestamptz(3)
+  completedAt   DateTime?           @db.Timestamptz(3)
+  durationMs    Int?
+  createdAt     DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@unique([messageId, toolCallId])
+  @@index([messageId, createdAt])
+}

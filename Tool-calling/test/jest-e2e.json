@@ -1,0 +1,15 @@
+{
+  "moduleFileExtensions": [
+    "js",
+    "json",
+    "ts"
+  ],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "extensionsToTreatAsEsm": [".ts"],
+  "setupFiles": ["<rootDir>/setup-env.ts"],
+  "testRegex": ".*\\.e2e-spec\\.ts$",
+  "transform": {
+    "^.+\\.ts$": ["ts-jest", {"useESM": true, "tsconfig": {"module": "ESNext", "moduleResolution": "node"}}]
+  }
+}
