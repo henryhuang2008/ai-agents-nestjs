@@ -1,5 +1,6 @@
 import { AIMessage, BaseMessage, ToolMessage } from '@langchain/core/messages';
 import { INestApplication, ServiceUnavailableException } from '@nestjs/common';
+import { NodeAdapter } from '@nestjs/platform-node';
 import { Test } from '@nestjs/testing';
 import { jest } from '@jest/globals';
 import { randomUUID } from 'node:crypto';
@@ -97,7 +98,7 @@ describeWithDatabase('Assistant tool calling (PostgreSQL e2e)', () => {
       .overrideProvider(WeatherService)
       .useValue({ getForecast })
       .compile();
-    app = module.createNestApplication();
+    app = module.createNestApplication(new NodeAdapter());
     configureApplication(app);
     await app.init();
     prisma = app.get(PrismaService);

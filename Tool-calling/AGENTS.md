@@ -13,7 +13,7 @@
 
 ## Project & Module Architecture
 - Use NestJS framework version 12.3.0 or later. Keep core framework packages compatible and check the installed versions before relying on version-specific APIs.
-- Prefer NestJS `NodeAdapter` (`@nestjs/platform-node`) as the target HTTP adapter. The current application uses Express; migrate only as part of an intended change, after checking compatibility and testing routes, guards, Swagger, and E2E behavior.
+- Prefer NestJS `NodeAdapter` (`@nestjs/platform-node`) as the HTTP adapter. The current application uses NodeAdapter; migrate adapters only as part of an intended change, after checking compatibility and testing routes, guards, Swagger, and E2E behavior.
 - Organize feature code under `src/<feature>/`. Add files as needed, for example:
   - `dto/` (`create-<feature>.dto.ts`, `update-<feature>.dto.ts`, `query-<feature>.dto.ts`, `<feature>-response.dto.ts`)
   - `<feature>.controller.ts`

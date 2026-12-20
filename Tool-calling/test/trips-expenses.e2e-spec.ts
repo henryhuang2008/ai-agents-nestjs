@@ -1,5 +1,6 @@
 import { INestApplication, ServiceUnavailableException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { NodeAdapter } from '@nestjs/platform-node';
 import { jest } from '@jest/globals';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
@@ -89,7 +90,7 @@ describeWithDatabase('Trip and expense domain APIs (PostgreSQL e2e)', () => {
       .overrideProvider(ExchangeRatesService)
       .useValue({ getRate })
       .compile();
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication(new NodeAdapter());
     configureApplication(app);
     await app.init();
     prisma = app.get(PrismaService);

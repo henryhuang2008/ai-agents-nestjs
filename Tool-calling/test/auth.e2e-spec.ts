@@ -1,4 +1,5 @@
 import { Controller, Get, INestApplication, UseGuards } from '@nestjs/common';
+import { NodeAdapter } from '@nestjs/platform-node';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { jest } from '@jest/globals';
@@ -101,7 +102,7 @@ describe('Authentication (e2e)', () => {
       .useValue(prisma)
       .compile();
 
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication(new NodeAdapter());
     configureApplication(app);
     await app.init();
     jwt = app.get(JwtService);

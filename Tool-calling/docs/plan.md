@@ -183,7 +183,7 @@ Trip status is derived from the destination's local calendar date as `UPCOMING`,
 | Layer | Technology and purpose |
 |---|---|
 | Runtime and language | Node.js 22 LTS (22.20.0 locally), npm 10.9.3, TypeScript 5.9.3 |
-| Backend framework | NestJS 12.7.3 (`@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express`, `@nestjs/testing`), Nest CLI 11.0.10 — feature modules and dependency injection. Stage 1 selected the CLI tooling version for compatibility with Node.js 22.20.0. |
+| Backend framework | NestJS 12.7.3 (`@nestjs/core`, `@nestjs/common`, `@nestjs/platform-node`, `@nestjs/testing`), Nest CLI 11.0.10 — feature modules, dependency injection and the native Node HTTP adapter. |
 | LLM | DeepSeek `deepseek-flash` — natural-language reasoning and function selection |
 | AI tool calling | LangChain.js (`@langchain/deepseek` 1.1.31, `@langchain/core` 1.5.6) — tool definitions, `bindTools()` and message handling |
 | Tool validation | Zod 4.6.7 — typed function arguments and schema validation |
@@ -201,7 +201,9 @@ Trip status is derived from the destination's local calendar date as `UPCOMING`,
 
 **LLM configuration.** Use the official `ChatDeepSeek` integration and `.bindTools()` with typed functions and a NestJS-controlled execution loop. Read `DEEPSEEK_API_KEY` and `DEEPSEEK_MODEL` through `ConfigService`. Set the initial model to `deepseek-flash`. A live synthetic call confirmed the model selects a function, accepts a matching tool-call result and produces a final answer. Stage 7 verified the same protocol through the installed LangChain adapter. [LangChain DeepSeek integration](https://docs.langchain.com/oss/javascript/integrations/chat/deepseek) · [DeepSeek function calling guide](https://api-docs.deepseek.com/guides/function_calling)
 
-**Version compatibility.** The installed Node.js version (22.20.0) satisfies the selected NestJS, Prisma, Swagger and LangChain Node.js engine requirements. TypeScript 5.9.3 meets the declared Prisma and Swagger peer requirements. LangChain DeepSeek 1.1.31 accepts LangChain Core 1.x, and Core 1.5.6 uses Zod 4.6.6 or newer within major 4. Use stable Prisma 7.10.1 for the CLI, client and PostgreSQL adapter. Install the selected versions and confirm dependency resolution when scaffolding the application. NestJS will use the Express adapter. For Prisma 7, verify the generated client's module format and driver-adapter integration against the NestJS build in Stage 2.
+**Version compatibility.** The installed Node.js version (22.20.0) satisfies the selected NestJS, Prisma, Swagger and LangChain Node.js engine requirements. TypeScript 5.9.3 meets the declared Prisma and Swagger peer requirements. LangChain DeepSeek 1.1.31 accepts LangChain Core 1.x, and Core 1.5.6 uses Zod 4.6.6 or newer within major 4. Use stable Prisma 7.10.1 for the CLI, client and PostgreSQL adapter. The NestJS framework packages are pinned to the latest stable release at the time of the adapter migration (12.7.3), and the application explicitly initializes `NodeAdapter` from `@nestjs/platform-node`. Other NestJS integrations use compatible independently versioned packages. For Prisma 7, verify the generated client's module format and driver-adapter integration against the NestJS build in Stage 2.
+
+**HTTP adapter verification.** A clean dependency installation, build, lint, all 98 unit tests and all 25 HTTP E2E tests passed with NestJS 12.7.3 and `NodeAdapter`. The E2E suite verifies the adapter instance, Swagger UI, its CSS and JavaScript assets, OpenAPI generation, JWT authorization and the PostgreSQL-backed features.
 
 ### Source modules
 

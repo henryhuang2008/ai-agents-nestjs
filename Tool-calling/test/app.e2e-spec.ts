@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { NodeAdapter } from '@nestjs/platform-node';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
@@ -16,7 +17,7 @@ describe('Application setup (e2e)', () => {
       .useValue({})
       .compile();
 
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication(new NodeAdapter());
     configureApplication(app);
     await app.init();
   });
@@ -25,10 +26,31 @@ describe('Application setup (e2e)', () => {
     await app?.close();
   });
 
-  it('serves Swagger UI', async () => {
-    await request(app.getHttpServer() as Parameters<typeof request>[0])
+  it('serves Swagger UI and its assets through NodeAdapter', async () => {
+    expect(app.getHttpAdapter()).toBeInstanceOf(NodeAdapter);
+    const client = request(
+      app.getHttpServer() as Parameters<typeof request>[0],
+    );
+    await client
       .get('/docs')
-      .expect(200);
+      .expect(200)
+      .expect('Content-Type', /text\/html/);
+    await client
+      .get('/docs/')
+      .expect(200)
+      .expect('Content-Type', /text\/html/);
+    await client
+      .get('/docs/swagger-ui.css')
+      .expect(200)
+      .expect('Content-Type', /text\/css/);
+    await client
+      .get('/docs/swagger-ui-bundle.js')
+      .expect(200)
+      .expect('Content-Type', /javascript/);
+    await client
+      .get('/docs/swagger-ui-init.js')
+      .expect(200)
+      .expect('Content-Type', /javascript/);
   });
 
   it('publishes an OpenAPI document with JWT bearer authentication', async () => {

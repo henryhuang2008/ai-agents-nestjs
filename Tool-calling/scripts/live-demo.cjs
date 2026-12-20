@@ -18,10 +18,11 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 process.env.NODE_ENV = 'test';
 
 const { NestFactory } = require('@nestjs/core');
-const { AppModule } = require('../dist/app.module');
-const { configureApplication } = require('../dist/app.setup');
-const { PrismaService } = require('../dist/prisma/prisma.service');
-const { Decimal } = require('../dist/common/domain/domain-values');
+const { NodeAdapter } = require('@nestjs/platform-node');
+const { AppModule } = require('../dist/src/app.module');
+const { configureApplication } = require('../dist/src/app.setup');
+const { PrismaService } = require('../dist/src/prisma/prisma.service');
+const { Decimal } = require('../dist/src/common/domain/domain-values');
 
 function tokyoDate(offset) {
   const today = new Intl.DateTimeFormat('en-CA', {
@@ -86,7 +87,7 @@ function report(label, details) {
 let app;
 let origin;
 async function boot() {
-  app = await NestFactory.create(AppModule, { logger });
+  app = await NestFactory.create(AppModule, new NodeAdapter(), { logger });
   configureApplication(app);
   await app.listen(0, '127.0.0.1');
   origin = await app.getUrl();

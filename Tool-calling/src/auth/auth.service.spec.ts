@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { UnauthorizedException } from '@nestjs/common';
 import { jest } from '@jest/globals';
-import bcrypt from 'bcrypt';
+import * as bcrypt from 'bcrypt';
 import { Prisma, Role } from '@generated-prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';

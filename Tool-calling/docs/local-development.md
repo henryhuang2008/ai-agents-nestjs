@@ -7,6 +7,8 @@ Stages 1–8 provide the NestJS application foundation, Swagger, PostgreSQL 17, 
 - Node.js 22 LTS (22.12.0 or newer within major 22) and npm
 - Docker Desktop running the Linux container engine, with Docker Compose
 
+The application uses NestJS 12.7.3 with `NodeAdapter` from `@nestjs/platform-node`. Development and production startup both select the adapter explicitly; the HTTP E2E tests and live demo use the same adapter.
+
 ## Environment setup
 
 Create a local `.env` from `.env.example` if it does not already exist:
@@ -32,6 +34,8 @@ npm run start:dev
 ```
 
 Open [Swagger UI](http://localhost:3000/docs) or the [OpenAPI JSON](http://localhost:3000/docs-json). The API document contains the authentication routes, user profile route and bearer security configuration. Feature routes will appear as their modules are implemented.
+
+To run the compiled production entry point, use `npm run build` followed by `npm run start:prod`. The compiled application files are located under `dist/src/`.
 
 ## Authenticate through Swagger
 

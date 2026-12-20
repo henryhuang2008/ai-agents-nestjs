@@ -138,7 +138,7 @@ Live provider source records were retrieved between 01:22:22 and 01:22:32 UTC in
 ## 6. Versions and limitations
 
 - Selected model: DeepSeek `deepseek-flash` in non-thinking mode, using LangChain DeepSeek 1.1.31, LangChain Core 1.5.6 and Zod 4.6.7. Model replies and tool selection can vary across live runs.
-- NestJS 12.7.3, Prisma 7.10.1, PostgreSQL 17 and Node.js 22.20.0 form the tested backend stack.
+- NestJS 12.7.3, Prisma 7.10.1, PostgreSQL 17 and Node.js 22.20.0 form the backend stack. The current runtime uses the native `NodeAdapter`.
 - Open-Meteo geocoding and forecast v1, Nager.Date holidays v4, and Frankfurter reference exchange rates v1 are the verified public contracts. Open-Meteo free access is intended for non-commercial use and forecasts are limited to the supported horizon. Holidays describe nationwide public holidays; local attractions may follow separate schedules. Frankfurter rates are reference values and can use an earlier business day. Provider references and terms are recorded in the [Stage 4 guide](stage-4-public-apis.md).
 - Write authorization uses a conservative English command check. Phrase a trip or expense write explicitly and supply its essential inputs. A new turn gets a new idempotency key; repeated identical operations within one turn reuse their durable operation key.
 - A live DeepSeek key is required for chat. The deterministic tests use test doubles for the model and provider errors, so they do not depend on external service uptime.
