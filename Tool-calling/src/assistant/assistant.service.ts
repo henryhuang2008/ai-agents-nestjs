@@ -31,6 +31,11 @@ import { explicitWriteIntent, WriteToolName } from './tools/write-intent';
 
 const MAX_CALLS_PER_BATCH = 10;
 type Registry = Map<string, RegisteredTool>;
+type TurnContext = {
+  userId: string;
+  conversationId: string;
+  claim: TurnClaim;
+};
 
 function failure(code: string, message: string): AssistantToolResult {
   return { ok: false, error: { code, message } };
@@ -96,73 +101,118 @@ export class AssistantService {
         await this.turns.getTurnHistory(userId, conversationId, result.turnId),
       );
     }
-    let claim = result.claim;
-    const history = () =>
-      this.turns.getTurnHistory(userId, conversationId, claim.turnId);
+
+    return this.processClaimedTurn({
+      userId,
+      conversationId,
+      claim: result.claim,
+    });
+  }
+
+  private async processClaimedTurn(
+    context: TurnContext,
+  ): Promise<SendMessageResponseDto> {
     try {
-      const registry = this.tools.forTurn(userId, claim.turnId);
-      let records = await history();
+      const registry = this.tools.forTurn(context.userId, context.claim.turnId);
+      const records = await this.getTurnHistory(context);
       const intent = explicitWriteIntent(records[0].content ?? '');
-      for (const record of records) {
-        if (record.toolExecutions.some((trace) => unresolved(trace.status))) {
-          await this.executeBatch(claim, record, registry, intent);
-        }
-      }
-      const session = this.models.bindTools(
-        [...registry.values()].map((entry) => entry.binding),
-      );
-      let batches = records.filter(
-        (record) =>
-          record.role === MessageRole.ASSISTANT && record.toolCalls !== null,
-      ).length;
-      const maxBatches = this.config.get('TOOL_MAX_ITERATIONS', {
-        infer: true,
-      });
-      while (true) {
-        claim = await this.turns.renewTurn(claim);
-        const modelHistory = await this.turns.getModelHistory(
-          userId,
-          conversationId,
-          claim.turnId,
-        );
-        const allowTools = batches < maxBatches;
-        const answer = await session.invoke(
-          [
-            new SystemMessage(assistantInstructions()),
-            ...reconstructMessages(modelHistory),
-          ],
-          allowTools,
-        );
-        if (answer.invalid_tool_calls?.length)
-          throw new BadGatewayException(
-            'Assistant returned malformed tool calls',
-          );
-        const calls = parseCalls(answer.tool_calls ?? []);
-        if (!calls.length) {
-          if (!answer.text.trim())
-            throw new BadGatewayException('Assistant returned an empty answer');
-          await this.turns.completeTurn(claim, answer.text);
-          return this.response(await history());
-        }
-        if (!allowTools || calls.length > MAX_CALLS_PER_BATCH) {
-          throw new BadGatewayException(
-            'Assistant exceeded its tool execution limit',
-          );
-        }
-        records = await history();
-        const prepared = this.prepareCalls(calls, registry, records, intent);
-        const batch = await this.turns.appendToolCalls(
-          claim,
-          answer.text || null,
-          prepared,
-        );
-        await this.executeBatch(claim, batch, registry, intent);
-        batches++;
-      }
+      await this.resumePendingExecutions(context, records, registry, intent);
+      return await this.runModelLoop(context, records, registry, intent);
     } catch (error) {
       // A superseded claim must never overwrite the current owner's turn status.
-      await this.turns.failTurn(claim).catch(() => undefined);
+      await this.turns.failTurn(context.claim).catch(() => undefined);
       throw error;
+    }
+  }
+
+  private getTurnHistory(
+    context: TurnContext,
+  ): Promise<ConversationMessageRecord[]> {
+    return this.turns.getTurnHistory(
+      context.userId,
+      context.conversationId,
+      context.claim.turnId,
+    );
+  }
+
+  private async resumePendingExecutions(
+    context: TurnContext,
+    records: ConversationMessageRecord[],
+    registry: Registry,
+    intent: Record<WriteToolName, number>,
+  ): Promise<void> {
+    for (const record of records) {
+      const hasUnresolvedExecution = record.toolExecutions.some((trace) =>
+        unresolved(trace.status),
+      );
+      if (hasUnresolvedExecution) {
+        await this.executeBatch(context.claim, record, registry, intent);
+      }
+    }
+  }
+
+  private async runModelLoop(
+    context: TurnContext,
+    initialRecords: ConversationMessageRecord[],
+    registry: Registry,
+    intent: Record<WriteToolName, number>,
+  ): Promise<SendMessageResponseDto> {
+    const session = this.models.bindTools(
+      [...registry.values()].map((entry) => entry.binding),
+    );
+    let batches = initialRecords.filter(
+      (record) =>
+        record.role === MessageRole.ASSISTANT && record.toolCalls !== null,
+    ).length;
+    const maxBatches = this.config.get('TOOL_MAX_ITERATIONS', {
+      infer: true,
+    });
+
+    while (true) {
+      context.claim = await this.turns.renewTurn(context.claim);
+      const modelHistory = await this.turns.getModelHistory(
+        context.userId,
+        context.conversationId,
+        context.claim.turnId,
+      );
+      const allowTools = batches < maxBatches;
+      const answer = await session.invoke(
+        [
+          new SystemMessage(assistantInstructions()),
+          ...reconstructMessages(modelHistory),
+        ],
+        allowTools,
+      );
+
+      if (answer.invalid_tool_calls?.length) {
+        throw new BadGatewayException(
+          'Assistant returned malformed tool calls',
+        );
+      }
+
+      const calls = parseCalls(answer.tool_calls ?? []);
+      if (!calls.length) {
+        if (!answer.text.trim()) {
+          throw new BadGatewayException('Assistant returned an empty answer');
+        }
+        await this.turns.completeTurn(context.claim, answer.text);
+        return this.response(await this.getTurnHistory(context));
+      }
+      if (!allowTools || calls.length > MAX_CALLS_PER_BATCH) {
+        throw new BadGatewayException(
+          'Assistant exceeded its tool execution limit',
+        );
+      }
+
+      const records = await this.getTurnHistory(context);
+      const prepared = this.prepareCalls(calls, registry, records, intent);
+      const batch = await this.turns.appendToolCalls(
+        context.claim,
+        answer.text || null,
+        prepared,
+      );
+      await this.executeBatch(context.claim, batch, registry, intent);
+      batches++;
     }
   }
 
