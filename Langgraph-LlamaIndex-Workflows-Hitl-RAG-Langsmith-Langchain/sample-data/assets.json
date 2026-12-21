@@ -1,0 +1,39 @@
+[
+  {
+    "name": "prod-api-01",
+    "environment": "PRODUCTION",
+    "criticality": "CRITICAL",
+    "owner": "platform",
+    "software": [
+      { "name": "log4j-core", "version": "2.14.1", "ecosystem": "maven" },
+      { "name": "spring-boot", "version": "2.5.6", "ecosystem": "maven" }
+    ]
+  },
+  {
+    "name": "prod-billing-01",
+    "environment": "PRODUCTION",
+    "criticality": "HIGH",
+    "owner": "payments",
+    "software": [
+      { "name": "log4j-core", "ecosystem": "maven" }
+    ]
+  },
+  {
+    "name": "dev-api-01",
+    "environment": "DEVELOPMENT",
+    "criticality": "LOW",
+    "owner": "platform",
+    "software": [
+      { "name": "log4j-core", "version": "2.17.1", "ecosystem": "maven" }
+    ]
+  },
+  {
+    "name": "prod-web-01",
+    "environment": "PRODUCTION",
+    "criticality": "MEDIUM",
+    "owner": "web",
+    "software": [
+      { "name": "nginx", "version": "1.25.3" }
+    ]
+  }
+]

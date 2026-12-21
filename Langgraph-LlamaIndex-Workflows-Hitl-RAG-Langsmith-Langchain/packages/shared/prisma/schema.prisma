@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ANALYST
+  REVIEWER
+  ADMIN
+}
+
+enum Environment {
+  DEVELOPMENT
+  STAGING
+  PRODUCTION
+}
+
+enum Criticality {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum DocumentStatus {
+  PROCESSING
+  ACTIVE
+  FAILED
+  SUPERSEDED
+}
+
+enum InvestigationStatus {
+  RUNNING
+  AWAITING_REVIEW
+  APPROVED
+  REJECTED
+  FAILED
+}
+
+enum ApprovalAction {
+  APPROVE
+  REVISE
+  REJECT
+}
+
+enum TaskStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+}
+
+model User {
+  id           String             @id @default(uuid())
+  email        String             @unique
+  passwordHash String
+  role         Role               @default(ANALYST)
+  createdAt    DateTime           @default(now())
+  approvals    ApprovalDecision[]
+  auditEvents  AuditEvent[]
+}
+
+model Asset {
+  id          String              @id @default(uuid())
+  name        String              @unique
+  environment Environment
+  criticality Criticality
+  owner       String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  software    InstalledSoftware[]
+}
+
+model InstalledSoftware {
+  id        String  @id @default(uuid())
+  assetId   String
+  asset     Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  name      String
+  version   String?
+  ecosystem String?
+
+  @@index([name])
+  @@index([assetId])
+}
+
+model Source {
+  id           String         @id @default(uuid())
+  name         String         @unique
+  cursor       String?
+  lastSyncedAt DateTime?
+  documents    Document[]
+  jobs         IngestionJob[]
+}
+
+model IngestionJob {
+  id         String    @id @default(uuid())
+  queueJobId String?   @unique
+  sourceId   String?
+  source     Source?   @relation(fields: [sourceId], references: [id])
+  status     JobStatus @default(QUEUED)
+  trigger    String
+  fetched    Int       @default(0)
+  inserted   Int       @default(0)
+  updated    Int       @default(0)
+  skipped    Int       @default(0)
+  failed     Int       @default(0)
+  error      String?
+  createdAt  DateTime  @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
+}
+
+model Document {
+  id         String            @id @default(uuid())
+  sourceId   String
+  source     Source            @relation(fields: [sourceId], references: [id])
+  externalId String
+  title      String
+  sourceUrl  String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  versions   DocumentVersion[]
+
+  @@unique([sourceId, externalId])
+}
+
+model DocumentVersion {
+  id          String         @id @default(uuid())
+  documentId  String
+  document    Document       @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version     Int
+  contentHash String
+  status      DocumentStatus @default(PROCESSING)
+  publishedAt DateTime?
+  createdAt   DateTime       @default(now())
+  chunks      DocumentChunk[]
+
+  @@unique([documentId, version])
+  @@index([documentId, status])
+}
+
+model DocumentChunk {
+  id        String          @id @default(uuid())
+  versionId String
+  version   DocumentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  ordinal   Int
+  text      String
+  page      Int?
+  embedding Unsupported("vector(1024)")
+
+  @@unique([versionId, ordinal])
+}
+
+model Investigation {
+  id          String              @id @default(uuid())
+  cveId       String
+  threadId    String              @unique
+  status      InvestigationStatus @default(RUNNING)
+  evidence    Json?
+  findings    Json?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  proposals   RemediationProposal[]
+  tasks       RemediationTask[]
+  auditEvents AuditEvent[]
+}
+
+model RemediationProposal {
+  id              String             @id @default(uuid())
+  investigationId String
+  investigation   Investigation      @relation(fields: [investigationId], references: [id])
+  version         Int
+  content         Json
+  createdAt       DateTime           @default(now())
+  decisions       ApprovalDecision[]
+  task            RemediationTask?
+
+  @@unique([investigationId, version])
+}
+
+model ApprovalDecision {
+  id         String              @id @default(uuid())
+  proposalId String
+  proposal   RemediationProposal @relation(fields: [proposalId], references: [id])
+  reviewerId String
+  reviewer   User                @relation(fields: [reviewerId], references: [id])
+  action     ApprovalAction
+  comment    String?
+  createdAt  DateTime            @default(now())
+
+  @@unique([proposalId, reviewerId, action])
+}
+
+model RemediationTask {
+  id              String              @id @default(uuid())
+  investigationId String
+  investigation   Investigation       @relation(fields: [investigationId], references: [id])
+  proposalId      String              @unique
+  proposal        RemediationProposal @relation(fields: [proposalId], references: [id])
+  status          TaskStatus          @default(OPEN)
+  assignee        String?
+  createdAt       DateTime            @default(now())
+}
+
+model AuditEvent {
+  id              String         @id @default(uuid())
+  investigationId String
+  investigation   Investigation  @relation(fields: [investigationId], references: [id])
+  actorId         String?
+  actor           User?          @relation(fields: [actorId], references: [id])
+  type            String
+  details         Json?
+  createdAt       DateTime       @default(now())
+
+  @@index([investigationId, createdAt])
+}
+
+model LiveModelBudget {
+  key       String   @id
+  used      Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
