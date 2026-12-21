@@ -26,6 +26,13 @@ describe('Application setup (e2e)', () => {
     await app?.close();
   });
 
+  it('redirects the home page to Swagger UI', async () => {
+    await request(app.getHttpServer() as Parameters<typeof request>[0])
+      .get('/')
+      .expect(302)
+      .expect('Location', '/docs');
+  });
+
   it('serves Swagger UI and its assets through NodeAdapter', async () => {
     expect(app.getHttpAdapter()).toBeInstanceOf(NodeAdapter);
     const client = request(

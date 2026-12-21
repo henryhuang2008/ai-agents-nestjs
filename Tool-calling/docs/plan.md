@@ -199,6 +199,40 @@ Trip status is derived from the destination's local calendar date as `UPCOMING`,
 | Linting and formatting | ESLint and Prettier |
 | Local infrastructure | Docker Compose — local PostgreSQL instance |
 
+### Authentication and authorization guards
+
+NestJS guards should enforce security before an endpoint or AI tool executes application logic. This project uses a JWT authentication guard plus role and ownership authorization.
+
+- **JWT guard:** Verifies the access token and loads the authenticated user into `request.user`. It answers “Who is the caller?”
+- **Role guard:** Checks whether the authenticated role is allowed to invoke the route or operation. It answers “What category of user is allowed?”
+- **Ownership guard or owner-scoped service query:** Checks that a trip, conversation or expense belongs to the authenticated user. It answers “May this caller access this specific resource?”
+- **Public decorator:** Marks registration and login endpoints as public when the JWT guard is used globally.
+- **Current-user decorator:** Reads the authenticated user from `request.user` and supplies it to controller methods.
+
+Guards should run in a clear sequence:
+
+```text
+Authentication -> role authorization -> tenant or ownership authorization -> business operation
+```
+
+For most REST applications, JWT plus role and ownership/tenant checks is a common and practical baseline. The other guard types may also be selected where their application model requires them:
+
+| Guard type | Best fit |
+|---|---|
+| Session guard | Traditional server-rendered websites or same-origin web apps |
+| JWT/OIDC guard | Mobile apps, SPAs and REST APIs |
+| API-key guard | Public developer APIs and server-to-server integrations |
+| Role guard | Admin, enterprise and permission-based routes |
+| Ownership guard | Trip, conversation, expense or document access |
+| Tenant guard | SaaS applications with organization or customer isolation |
+| Subscription/feature guard | Paid or feature-gated functionality |
+| MFA or step-up-auth guard | Sensitive payment, account or administrative operations |
+| OAuth scope guard | Machine-to-machine APIs and delegated third-party access |
+
+For this MVP, registration and login are public. Business routes use JWT authentication and owner-scoped service queries. The assistant must not treat model reasoning as an authorization boundary: every tool call must validate Zod arguments and the authenticated user's ability to read or write the affected resource. AI-agent-specific guards may additionally enforce tool allowlists, tenant isolation, approval requirements, usage limits and protection against irreversible actions.
+
+Do not rely on prompts alone for security. A guard provides a mechanical code boundary, while prompts guide model behavior. Authentication alone does not prove that a caller may access a particular resource, so role, tenant or ownership authorization remains necessary.
+
 **LLM configuration.** Use the official `ChatDeepSeek` integration and `.bindTools()` with typed functions and a NestJS-controlled execution loop. Read `DEEPSEEK_API_KEY` and `DEEPSEEK_MODEL` through `ConfigService`. Set the initial model to `deepseek-flash`. A live synthetic call confirmed the model selects a function, accepts a matching tool-call result and produces a final answer. Stage 7 verified the same protocol through the installed LangChain adapter. [LangChain DeepSeek integration](https://docs.langchain.com/oss/javascript/integrations/chat/deepseek) · [DeepSeek function calling guide](https://api-docs.deepseek.com/guides/function_calling)
 
 **Version compatibility.** The installed Node.js version (22.20.0) satisfies the selected NestJS, Prisma, Swagger and LangChain Node.js engine requirements. TypeScript 5.9.3 meets the declared Prisma and Swagger peer requirements. LangChain DeepSeek 1.1.31 accepts LangChain Core 1.x, and Core 1.5.6 uses Zod 4.6.6 or newer within major 4. Use stable Prisma 7.10.1 for the CLI, client and PostgreSQL adapter. The NestJS framework packages are pinned to the latest stable release at the time of the adapter migration (12.7.3), and the application explicitly initializes `NodeAdapter` from `@nestjs/platform-node`. Other NestJS integrations use compatible independently versioned packages. For Prisma 7, verify the generated client's module format and driver-adapter integration against the NestJS build in Stage 2.
