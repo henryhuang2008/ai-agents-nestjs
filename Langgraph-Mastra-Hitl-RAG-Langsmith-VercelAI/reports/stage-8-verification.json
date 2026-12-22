@@ -1,0 +1,29 @@
+{
+  "prismaGeneration": "passed",
+  "developmentMigration": "no pending migrations",
+  "testMigration": "no pending migrations",
+  "build": "passed",
+  "lint": "passed",
+  "testSuites": 23,
+  "testsPassed": 50,
+  "e2eSuites": 5,
+  "e2eTestsPassed": 14,
+  "evaluationCases": 7,
+  "evaluationChecksPassed": 45,
+  "backendHealth": "ok",
+  "swaggerHttpStatus": 200,
+  "workerRetryAndRestart": "passed",
+  "liveIngestion": {
+    "nvd": "completed; one document, one chunk",
+    "cisaKev": "completed; one document, one chunk",
+    "internalRunbook": "completed; one document, one chunk"
+  },
+  "liveRag": "runbook ranked first",
+  "qwenEmbeddingRequestsObservedStage8": 6,
+  "qwenHistoricalCumulativeRequests": "untracked before Stage 8",
+  "deepSeekCumulativeRequests": 3,
+  "deepSeekLimit": 10,
+  "liveInvestigation": "two approved investigations; one task and one audit event each",
+  "tracedIngestion": "completed; unchanged runbook skipped without a new embedding request",
+  "langsmithTrace": "APAC trace writes flushed without errors; dashboard reading pending sign-in/browser access"
+}
