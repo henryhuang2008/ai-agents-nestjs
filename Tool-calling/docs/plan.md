@@ -367,6 +367,43 @@ The Stage 0 review is complete. Stage 1 established the NestJS foundation, local
 - Live PostgreSQL authentication and user isolation checks passed. Build, lint, 18 unit tests and nine E2E tests pass.
 - The [Stage 3 authentication design](stage-3-auth.md) and [local development guide](local-development.md) document the approved implementation and Swagger walkthrough. Stage 4 implemented public API integrations.
 
+### Dependency factories and database connections
+
+Use NestJS `useFactory` (including `registerAsync`) when a provider or module needs values that are only available through dependency injection or asynchronous initialization. The JWT module uses `useFactory` because its signing configuration is built from `ConfigService`, including `JWT_SECRET`, issuer, audience and expiry.
+
+Use `useFactory` for cases such as:
+
+- Asynchronously constructing a client after configuration or secrets have loaded.
+- Reading configuration from `ConfigService` before creating a provider or module.
+- Awaiting resource discovery, credentials, migrations or another startup dependency.
+- Building providers that vary by environment or require injected dependencies.
+
+Do not use `useFactory` automatically for every provider. Constructors and lifecycle hooks are preferable when no injected or asynchronous setup is needed.
+
+Database connections should be handled by the database provider, not by JWT or unrelated module factories:
+
+- `PrismaService` owns its Prisma client and implements `OnModuleInit` for `$connect()` and `OnModuleDestroy` for `$disconnect()` when explicit startup connection is required.
+- Prisma may establish a connection lazily on the first database operation, so a separate database factory is not required unless the application needs to guarantee a connection before startup completes.
+- Shared database client creation can use a normal factory function such as `createPrismaClient(connectionString)` when it is not appropriate to construct the client directly in a Nest service.
+- Feature services must continue to receive the database provider through constructor dependency injection.
+
+### Request middleware
+
+Use NestJS middleware for HTTP request/response-level behavior that must run before a route handler executes. Middleware operates at the transport boundary and can inspect or modify the incoming request and outgoing response.
+
+Common middleware use cases include:
+
+- Request, route and response logging
+- Assigning request IDs or correlating trace metadata
+- Authentication or authorization performed through framework-wide HTTP processing
+- Parsing or transforming raw request bodies
+- Cross-origin, security or compression headers
+- Request timing and basic access metrics
+
+Use guards instead of middleware for route authorization, role checks and ownership decisions; guards run in the Nest routing context and can access route metadata and `ExecutionContext`. Use exception filters for standardized error responses, and interceptors or service code for response transformation and business-operation behavior.
+
+The application currently uses `LogMiddleware` for routing requests. `AppModule` applies it to all routes through `MiddlewareConsumer`, and the middleware logs the HTTP method, requested URL, response status code and elapsed time. Middleware logs should avoid secrets and sensitive payload fields such as passwords, authorization headers, idempotency details and private model data.
+
 ## 15. Stage 4 implementation status
 
 - Open-Meteo destination search and forecast, Nager.Date v4 national holidays and Frankfurter v1 exchange-rate services are implemented and injectable by NestJS feature modules.
