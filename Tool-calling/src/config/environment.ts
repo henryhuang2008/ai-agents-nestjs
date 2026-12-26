@@ -5,6 +5,27 @@ const environmentSchema = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  CORS_ORIGINS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
+    .pipe(
+      z.array(
+        z.string().refine((origin) => {
+          const url = URL.parse(origin);
+          return (
+            (url?.protocol === 'http:' || url?.protocol === 'https:') &&
+            !url.hostname.includes('*') &&
+            url.origin === origin
+          );
+        }, 'Use an exact HTTP or HTTPS origin without a trailing slash'),
+      ),
+    ),
   DATABASE_URL: z
     .url()
     .refine(

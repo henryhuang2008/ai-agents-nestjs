@@ -56,6 +56,8 @@
 
 ## Configuration & Security
 - Read environment variables exclusively through `ConfigService` (`@nestjs/config`), never `process.env` directly inside services or controllers.
+- Configure browser CORS through the validated `CORS_ORIGINS` allowlist in `src/app.setup.ts`. Use exact HTTP or HTTPS origins and keep the list empty when the API has no cross-origin browser clients. Keep cookie credentials disabled for the bearer-token API.
+- When changing CORS, verify allowed and unlisted origins and browser preflight behavior with `NodeAdapter`.
 - Never expose internal database stack traces or raw Prisma error messages in HTTP responses.
 - Catch errors only to handle them appropriately or add useful context; do not silently swallow failures.
 

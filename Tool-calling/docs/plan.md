@@ -239,6 +239,10 @@ Do not rely on prompts alone for security. A guard provides a mechanical code bo
 
 **HTTP adapter verification.** A clean dependency installation, build, lint, all 98 unit tests and all 25 HTTP E2E tests passed with NestJS 12.7.3 and `NodeAdapter`. The E2E suite verifies the adapter instance, Swagger UI, its CSS and JavaScript assets, OpenAPI generation, JWT authorization and the PostgreSQL-backed features.
 
+**Browser CORS.** Set `CORS_ORIGINS` in `.env` to a comma-separated list of exact frontend origins, for example `http://localhost:5173,https://travel.example.com`. Include the scheme and any non-default port. Use the origin without a path or trailing slash. An empty or unset list leaves CORS disabled. Same-origin requests, including Swagger served by NestJS, work with the default configuration.
+
+The shared app setup enables CORS through `NodeAdapter` for `GET`, `HEAD`, `POST` and `OPTIONS` and allows the `Authorization`, `Content-Type` and `Idempotency-Key` request headers. Browser clients authenticate with bearer tokens and cross-origin cookie credentials are disabled. NestJS checks authentication and resource ownership on the actual API request after preflight.
+
 ### Source modules
 
 ```text

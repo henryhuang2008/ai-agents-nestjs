@@ -1,4 +1,6 @@
+import { jest } from '@jest/globals';
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NodeAdapter } from '@nestjs/platform-node';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -7,9 +9,10 @@ import { configureApplication } from '../src/app.setup';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 describe('Application setup (e2e)', () => {
+  const allowedOrigin = 'https://travel.example.com';
   let app: INestApplication;
 
-  beforeAll(async () => {
+  async function createApplication(corsOrigins: string[]) {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -17,13 +20,89 @@ describe('Application setup (e2e)', () => {
       .useValue({})
       .compile();
 
-    app = moduleRef.createNestApplication(new NodeAdapter());
-    configureApplication(app);
-    await app.init();
+    const application = moduleRef.createNestApplication(new NodeAdapter());
+    const config = moduleRef.get(ConfigService);
+    const configSpy = jest
+      .spyOn(config, 'get')
+      .mockReturnValueOnce(corsOrigins);
+    try {
+      configureApplication(application);
+    } finally {
+      configSpy.mockRestore();
+    }
+    await application.init();
+    return application;
+  }
+
+  beforeAll(async () => {
+    app = await createApplication([allowedOrigin]);
   });
 
   afterAll(async () => {
     await app?.close();
+  });
+
+  it('allows preflight for a bearer-authenticated conversation request', async () => {
+    await request(app.getHttpServer() as Parameters<typeof request>[0])
+      .options('/conversations/6ee2d726-00ad-4fd9-9e07-13dca78ce489/messages')
+      .set('Origin', allowedOrigin)
+      .set('Access-Control-Request-Method', 'POST')
+      .set(
+        'Access-Control-Request-Headers',
+        'authorization,content-type,idempotency-key',
+      )
+      .expect(204)
+      .expect('Access-Control-Allow-Origin', allowedOrigin)
+      .expect('Access-Control-Allow-Methods', /\bPOST\b/)
+      .expect(
+        'Access-Control-Allow-Headers',
+        'Authorization,Content-Type,Idempotency-Key',
+      )
+      .expect('Vary', /\bOrigin\b/i);
+  });
+
+  it('includes CORS headers on the actual response while enforcing JWT authentication', async () => {
+    const response = await request(
+      app.getHttpServer() as Parameters<typeof request>[0],
+    )
+      .get('/users/me')
+      .set('Origin', allowedOrigin)
+      .expect(401)
+      .expect('Access-Control-Allow-Origin', allowedOrigin);
+    expect(
+      response.headers['access-control-allow-credentials'],
+    ).toBeUndefined();
+  });
+
+  it('does not grant CORS access to an unlisted origin', async () => {
+    const client = request(
+      app.getHttpServer() as Parameters<typeof request>[0],
+    );
+    const unlisted = 'https://travel.example.com.other.example';
+    const preflight = await client
+      .options('/auth/login')
+      .set('Origin', unlisted)
+      .set('Access-Control-Request-Method', 'POST');
+    expect(preflight.headers['access-control-allow-origin']).toBeUndefined();
+
+    const response = await client
+      .get('/docs-json')
+      .set('Origin', unlisted)
+      .expect(200);
+    expect(response.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('disables CORS when the allowlist is empty', async () => {
+    const application = await createApplication([]);
+    try {
+      const response = await request(application.getHttpServer())
+        .get('/docs-json')
+        .set('Origin', allowedOrigin)
+        .expect(200);
+      expect(response.headers['access-control-allow-origin']).toBeUndefined();
+    } finally {
+      await application.close();
+    }
   });
 
   it('redirects the home page to Swagger UI', async () => {
