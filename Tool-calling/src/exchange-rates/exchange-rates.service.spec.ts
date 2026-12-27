@@ -6,6 +6,7 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 import { jest } from '@jest/globals';
 import { PublicApiHttpService } from '../public-api/public-api-http.service';
+import { PublicApiModule } from '../public-api/public-api.module';
 import { SourceMetadata } from '../public-api/public-api.contracts';
 import { ExchangeRatesService } from './exchange-rates.service';
 
@@ -22,16 +23,44 @@ describe('ExchangeRatesService', () => {
   beforeEach(async () => {
     get.mockReset();
     moduleRef = await Test.createTestingModule({
-      providers: [
-        ExchangeRatesService,
-        { provide: PublicApiHttpService, useValue: { get } },
-      ],
-    }).compile();
+      imports: [PublicApiModule],
+      providers: [ExchangeRatesService],
+    })
+      .overrideProvider(PublicApiHttpService)
+      .useValue({ get })
+      .compile();
     service = moduleRef.get(ExchangeRatesService);
   });
 
   afterEach(async () => {
     await moduleRef.close();
+  });
+
+  it('keeps latest and historical lookups separate for the same currency pair', async () => {
+    get.mockResolvedValue({
+      status: 200,
+      source,
+      data: {
+        amount: 1,
+        base: 'USD',
+        date: '2024-01-05',
+        rates: { JPY: 144.6 },
+      },
+    });
+
+    const pair = { base: 'USD', quote: 'JPY' };
+    const latest = await service.getRate(pair);
+    const historical = await service.getRate({ ...pair, date: '2024-01-06' });
+
+    await expect(service.getRate({ ...pair, date: null })).resolves.toEqual(
+      latest,
+    );
+    await expect(
+      service.getRate({ ...pair, date: '2024-01-06' }),
+    ).resolves.toEqual(historical);
+    expect(latest.requestedDate).toBeNull();
+    expect(historical.requestedDate).toBe('2024-01-06');
+    expect(get).toHaveBeenCalledTimes(2);
   });
 
   it('returns the latest rate as a decimal string with its effective date', async () => {

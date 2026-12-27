@@ -54,7 +54,7 @@ The implementation uses Mastra 1.91, AI SDK 6, the OpenAI-compatible provider 2,
 │       ├── chunking/
 │       ├── embeddings/
 │       ├── workers/
-│       └── cli/
+│       └── ingest.ts
 ├── packages/
 │   └── shared/
 │       ├── database/
@@ -80,7 +80,7 @@ The shared workspace contains database access, job payload contracts and cross-a
 ```mermaid
 flowchart LR
     Analyst["Analyst using Swagger"] --> API["NestJS backend"]
-    CLI["Ingestion CLI"] --> Queue["BullMQ / Redis"]
+    CLI["Manual ingest command"] --> Queue["BullMQ / Redis"]
     Schedule["Scheduled synchronization"] --> Queue
     API --> Queue
     Queue --> Worker["NestJS ingestion worker"]

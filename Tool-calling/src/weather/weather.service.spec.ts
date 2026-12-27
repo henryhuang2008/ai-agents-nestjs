@@ -2,6 +2,7 @@ import { BadGatewayException, BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { jest } from '@jest/globals';
 import { PublicApiHttpService } from '../public-api/public-api-http.service';
+import { PublicApiModule } from '../public-api/public-api.module';
 import { SourceMetadata } from '../public-api/public-api.contracts';
 import { WeatherService } from './weather.service';
 
@@ -38,11 +39,12 @@ describe('WeatherService', () => {
   beforeEach(async () => {
     get.mockReset();
     moduleRef = await Test.createTestingModule({
-      providers: [
-        WeatherService,
-        { provide: PublicApiHttpService, useValue: { get } },
-      ],
-    }).compile();
+      imports: [PublicApiModule],
+      providers: [WeatherService],
+    })
+      .overrideProvider(PublicApiHttpService)
+      .useValue({ get })
+      .compile();
     service = moduleRef.get(WeatherService);
   });
 

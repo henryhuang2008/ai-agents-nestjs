@@ -4,6 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { z } from 'zod';
+import { PublicApiCacheService } from '../public-api/public-api-cache.service';
 import {
   dateRangeFields,
   parseProviderResponse,
@@ -53,15 +54,16 @@ export interface HolidaysResult {
 
 @Injectable()
 export class HolidaysService {
-  constructor(private readonly publicApi: PublicApiHttpService) {}
+  constructor(
+    private readonly publicApi: PublicApiHttpService,
+    private readonly cache: PublicApiCacheService,
+  ) {}
 
   async getPublicHolidays(
     input: z.input<typeof holidayInputSchema>,
   ): Promise<HolidaysResult> {
-    const { countryCode, startDate, endDate } = validateInput(
-      holidayInputSchema,
-      input,
-    );
+    const request = validateInput(holidayInputSchema, input);
+    const { countryCode, startDate, endDate } = request;
     const firstYear = Number(startDate.slice(0, 4));
     const lastYear = Number(endDate.slice(0, 4));
     if (lastYear - firstYear + 1 > 10) {
@@ -70,6 +72,18 @@ export class HolidaysService {
       );
     }
 
+    return this.cache.remember(
+      'holidays',
+      [countryCode, startDate, endDate],
+      () => this.fetchPublicHolidays(request, firstYear, lastYear),
+    );
+  }
+
+  private async fetchPublicHolidays(
+    { countryCode, startDate, endDate }: z.output<typeof holidayInputSchema>,
+    firstYear: number,
+    lastYear: number,
+  ): Promise<HolidaysResult> {
     const holidays: PublicHoliday[] = [];
     const sources: SourceMetadata[] = [];
     for (let year = firstYear; year <= lastYear; year++) {

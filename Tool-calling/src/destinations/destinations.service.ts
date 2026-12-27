@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { PublicApiCacheService } from '../public-api/public-api-cache.service';
 import {
   parseProviderResponse,
   SourceMetadata,
@@ -50,12 +51,24 @@ export interface DestinationSearchResult {
 
 @Injectable()
 export class DestinationsService {
-  constructor(private readonly publicApi: PublicApiHttpService) {}
+  constructor(
+    private readonly publicApi: PublicApiHttpService,
+    private readonly cache: PublicApiCacheService,
+  ) {}
 
   async search(
     input: z.input<typeof searchSchema>,
   ): Promise<DestinationSearchResult> {
     const { query, limit } = validateInput(searchSchema, input);
+    return this.cache.remember('destinations', [query, limit], () =>
+      this.fetchDestinations(query, limit),
+    );
+  }
+
+  private async fetchDestinations(
+    query: string,
+    limit: number,
+  ): Promise<DestinationSearchResult> {
     const response = await this.publicApi.get(
       'geocoding',
       '/v1/search',

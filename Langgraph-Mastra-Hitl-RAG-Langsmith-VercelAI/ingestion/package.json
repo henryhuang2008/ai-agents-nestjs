@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/worker.js",
-    "ingest": "node dist/cli.js",
+    "ingest": "node dist/ingest.js",
     "verify:workflow": "node -e \"require('./dist/workflow-compatibility').verifyWorkflowApi().then(console.log)\""
   },
   "dependencies": {

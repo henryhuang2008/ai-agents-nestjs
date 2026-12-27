@@ -48,6 +48,18 @@ The default access token lifetime is 15 minutes and is configured through `JWT_E
 
 ## Public API services
 
+The public API services cache validated responses in memory through NestJS `cache-manager`. Repeated lookups retain the original provider retrieval timestamp. The cache holds up to 1,000 entries per API process.
+
+| Lookup | Time to live |
+| --- | --- |
+| Destination search | 24 hours |
+| Weather forecast | 10 minutes |
+| Public holidays | 24 hours |
+| Latest and same-day exchange rates | 15 minutes |
+| Historical exchange rates | 24 hours |
+
+`PublicApiModule` owns the store registration. To switch to a shared Redis cache, wire a Keyv Redis store through `CacheModule.registerAsync()` in `src/public-api/public-api.module.ts` and load its connection settings through `ConfigService`. The public API services share the same cache interface, keys and expiration policies across stores.
+
 The destination, forecast, holiday and currency services are registered in the app and use the HTTP timeout and retry settings in `.env`. They require no public-provider API key. The [Stage 4 integration guide](stage-4-public-apis.md) documents their contracts, usage terms, source metadata and live verification results. The expense creation service uses the currency provider for historical conversion. The AI function tools call these services.
 
 ## Create trips and expenses through Swagger

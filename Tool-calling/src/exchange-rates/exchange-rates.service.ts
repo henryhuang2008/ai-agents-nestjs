@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { z } from 'zod';
 import { isSupportedCurrency } from '../common/domain/currency';
+import { PublicApiCacheService } from '../public-api/public-api-cache.service';
 import {
   parseProviderResponse,
   SourceMetadata,
@@ -42,7 +43,10 @@ export interface ExchangeRateResult {
 
 @Injectable()
 export class ExchangeRatesService {
-  constructor(private readonly publicApi: PublicApiHttpService) {}
+  constructor(
+    private readonly publicApi: PublicApiHttpService,
+    private readonly cache: PublicApiCacheService,
+  ) {}
 
   async getRate(
     input: z.input<typeof exchangeRateInputSchema>,
@@ -67,6 +71,18 @@ export class ExchangeRatesService {
       };
     }
 
+    const lookup = date && date < today ? 'historical-rate' : 'latest-rate';
+    return this.cache.remember(lookup, [base, quote, date ?? 'latest'], () =>
+      this.fetchRate(base, quote, date ?? undefined, today),
+    );
+  }
+
+  private async fetchRate(
+    base: string,
+    quote: string,
+    date: string | undefined,
+    today: string,
+  ): Promise<ExchangeRateResult> {
     const response = await this.publicApi.get(
       'exchangeRates',
       `/v1/${date ?? 'latest'}`,

@@ -62,7 +62,7 @@ npm run ingest -- --source cisa-kev --limit 1
 npm run ingest -- --source file --path sample-data/security-policy.md
 ```
 
-The CLI prints the durable ingestion job UUID. Local file paths resolve from the repository root. Sample internal files also include `sample-data/log4j-runbook.md` and `sample-data/incident-guidance.md`. The worker fetches, normalizes and chunks documents through Mastra workflow steps, batches Qwen embeddings through the Vercel AI SDK, and publishes a version only after all its chunks are stored. An unchanged document is skipped without another embedding request.
+The `ingest` command prints the durable ingestion job UUID. Local file paths resolve from the repository root. Sample internal files also include `sample-data/log4j-runbook.md` and `sample-data/incident-guidance.md`. The worker fetches, normalizes and chunks documents through Mastra workflow steps, batches Qwen embeddings through the Vercel AI SDK, and publishes a version only after all its chunks are stored. An unchanged document is skipped without another embedding request.
 
 Authenticated REST clients can use `POST /ingestion/jobs` with `{"source":"nvd","limit":1}` or `{"source":"cisa-kev","limit":1}`, then poll `GET /ingestion/jobs/{id}`. `POST /documents` accepts `{"filename":"policy.md","contentBase64":"..."}` and returns a `jobId`; `GET /documents` lists only active indexed versions. The upload endpoint accepts Markdown, text and PDF up to 10 MiB. The API writes the file under `DOCUMENT_STORAGE_DIR` (default `../storage/uploads` from the backend workspace), and the queue carries its file path. The backend and worker must share that directory. Swagger at `/docs` describes the DTOs and responses.
 
@@ -110,7 +110,7 @@ The shared readiness check also verifies a PostgreSQL query and Redis PING. The 
 
 ## Configuration
 
-The backend, worker and CLI load `.env` through NestJS ConfigModule. The CLI loads the queue and database providers needed to create durable ingestion jobs.
+The backend, worker and `ingest` command load `.env` through NestJS ConfigModule. The `ingest` command loads the queue and database providers needed to create durable ingestion jobs.
 
 DeepSeek, Bailian and LangSmith keys can remain empty through Stage 1. Real provider checks in later stages will use keys supplied locally through `.env`. Keep the cumulative DeepSeek testing limit of 10 requests.
 

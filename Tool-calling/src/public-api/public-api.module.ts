@@ -1,11 +1,14 @@
 import { HttpModule } from '@nestjs/axios';
+import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Environment } from '../config/environment';
+import { PublicApiCacheService } from './public-api-cache.service';
 import { PublicApiHttpService } from './public-api-http.service';
 
 @Module({
   imports: [
+    CacheModule.register({ max: 1_000 }),
     HttpModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -16,7 +19,7 @@ import { PublicApiHttpService } from './public-api-http.service';
       }),
     }),
   ],
-  providers: [PublicApiHttpService],
-  exports: [PublicApiHttpService],
+  providers: [PublicApiHttpService, PublicApiCacheService],
+  exports: [PublicApiHttpService, PublicApiCacheService],
 })
 export class PublicApiModule {}

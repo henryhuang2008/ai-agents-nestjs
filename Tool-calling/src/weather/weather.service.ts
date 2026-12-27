@@ -1,5 +1,6 @@
 import { BadGatewayException, Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { PublicApiCacheService } from '../public-api/public-api-cache.service';
 import {
   dateRangeFields,
   parseProviderResponse,
@@ -58,15 +59,29 @@ export interface WeatherForecastResult {
 
 @Injectable()
 export class WeatherService {
-  constructor(private readonly publicApi: PublicApiHttpService) {}
+  constructor(
+    private readonly publicApi: PublicApiHttpService,
+    private readonly cache: PublicApiCacheService,
+  ) {}
 
   async getForecast(
     input: z.input<typeof forecastInputSchema>,
   ): Promise<WeatherForecastResult> {
-    const { latitude, longitude, startDate, endDate } = validateInput(
-      forecastInputSchema,
-      input,
+    const forecast = validateInput(forecastInputSchema, input);
+    const { latitude, longitude, startDate, endDate } = forecast;
+    return this.cache.remember(
+      'weather',
+      [latitude, longitude, startDate, endDate],
+      () => this.fetchForecast(forecast),
     );
+  }
+
+  private async fetchForecast({
+    latitude,
+    longitude,
+    startDate,
+    endDate,
+  }: z.output<typeof forecastInputSchema>): Promise<WeatherForecastResult> {
     const response = await this.publicApi.get(
       'weather',
       '/v1/forecast',

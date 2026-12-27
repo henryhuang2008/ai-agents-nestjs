@@ -5,6 +5,7 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 import { jest } from '@jest/globals';
 import { PublicApiHttpService } from '../public-api/public-api-http.service';
+import { PublicApiModule } from '../public-api/public-api.module';
 import { SourceMetadata } from '../public-api/public-api.contracts';
 import { DestinationsService } from './destinations.service';
 
@@ -31,16 +32,67 @@ describe('DestinationsService', () => {
   beforeEach(async () => {
     get.mockReset();
     moduleRef = await Test.createTestingModule({
-      providers: [
-        DestinationsService,
-        { provide: PublicApiHttpService, useValue: { get } },
-      ],
-    }).compile();
+      imports: [PublicApiModule],
+      providers: [DestinationsService],
+    })
+      .overrideProvider(PublicApiHttpService)
+      .useValue({ get })
+      .compile();
     service = moduleRef.get(DestinationsService);
   });
 
   afterEach(async () => {
     await moduleRef.close();
+  });
+
+  it('shares a cached lookup for equivalent inputs and separates different limits', async () => {
+    get.mockResolvedValue({ status: 200, source, data: { results: [tokyo] } });
+
+    const [first, concurrent] = await Promise.all([
+      service.search({ query: ' Tokyo ' }),
+      service.search({ query: 'Tokyo', limit: 10 }),
+    ]);
+    expect(concurrent).toEqual(first);
+    await expect(service.search({ query: 'Tokyo' })).resolves.toEqual(first);
+    expect(first.source.retrievedAt).toBe(source.retrievedAt);
+    expect(get).toHaveBeenCalledTimes(1);
+
+    await service.search({ query: 'Tokyo', limit: 5 });
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('fetches a new provider response after the destination TTL expires', async () => {
+    const start = Date.parse(source.retrievedAt);
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(start);
+    try {
+      const refreshed = { ...source, retrievedAt: '2026-12-20T00:00:01Z' };
+      get
+        .mockResolvedValueOnce({
+          status: 200,
+          source,
+          data: { results: [tokyo] },
+        })
+        .mockResolvedValueOnce({
+          status: 200,
+          source: refreshed,
+          data: { results: [tokyo] },
+        });
+
+      await service.search({ query: 'Tokyo' });
+      clock.mockReturnValue(start + 86_399_000);
+      await expect(service.search({ query: 'Tokyo' })).resolves.toMatchObject({
+        source,
+      });
+      expect(get).toHaveBeenCalledTimes(1);
+
+      clock.mockReturnValue(start + 86_401_000);
+      await expect(service.search({ query: 'Tokyo' })).resolves.toMatchObject({
+        source: refreshed,
+      });
+      expect(get).toHaveBeenCalledTimes(2);
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('normalizes matches, deduplicates provider IDs and preserves ambiguity', async () => {
@@ -107,8 +159,8 @@ describe('DestinationsService', () => {
     });
   });
 
-  it('rejects a malformed provider response', async () => {
-    get.mockResolvedValue({
+  it('rejects a malformed provider response and retries the next lookup', async () => {
+    get.mockResolvedValueOnce({
       status: 200,
       source,
       data: { results: [{ id: 1, name: 'Broken' }] },
@@ -116,6 +168,11 @@ describe('DestinationsService', () => {
     await expect(service.search({ query: 'Broken' })).rejects.toBeInstanceOf(
       BadGatewayException,
     );
+    get.mockResolvedValueOnce({ status: 200, source, data: { results: [] } });
+    await expect(service.search({ query: 'Broken' })).resolves.toMatchObject({
+      matches: [],
+    });
+    expect(get).toHaveBeenCalledTimes(2);
   });
 
   it('propagates an unavailable provider', async () => {

@@ -17,7 +17,7 @@ import { Queue } from "bullmq";
 import { IngestionDatabaseService } from "./database/ingestion-database.service";
 
 @Injectable()
-class IngestionCli {
+class IngestCommand {
   constructor(
     @InjectQueue(INGESTION_QUEUE_NAME) private readonly queue: Queue,
     private readonly database: IngestionDatabaseService,
@@ -54,9 +54,9 @@ class IngestionCli {
     }),
     BullModule.registerQueue({ name: INGESTION_QUEUE_NAME }),
   ],
-  providers: [IngestionDatabaseService, IngestionCli],
+  providers: [IngestionDatabaseService, IngestCommand],
 })
-class IngestionCliModule {}
+class IngestCommandModule {}
 
 async function bootstrap(): Promise<void> {
   const { values } = parseArgs({
@@ -68,13 +68,13 @@ async function bootstrap(): Promise<void> {
       limit: { type: "string" },
     },
   });
-  const app = await NestFactory.createApplicationContext(IngestionCliModule);
+  const app = await NestFactory.createApplicationContext(IngestCommandModule);
   try {
-    const cli = app.get(IngestionCli);
+    const ingest = app.get(IngestCommand);
     if (values.check) {
-      console.log(await cli.submitFoundationCheck());
+      console.log(await ingest.submitFoundationCheck());
     } else if (values.source) {
-      console.log(await cli.submit(values.source, values.path, values.limit));
+      console.log(await ingest.submit(values.source, values.path, values.limit));
     } else {
       throw new Error("Usage: npm run ingest -- --source nvd|cisa-kev|file [--path file] [--limit 20]");
     }
@@ -84,6 +84,6 @@ async function bootstrap(): Promise<void> {
 }
 
 void bootstrap().catch((error: unknown) => {
-  console.error("Ingestion CLI failed", error);
+  console.error("Ingest command failed", error);
   process.exitCode = 1;
 });
